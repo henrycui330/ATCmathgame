@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATC Math Game - Air Traffic Control Simulator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="gameContainer">
+        <header>
+            <h1>ATC Math Game</h1>
+            <div id="gameStats">
+                <div class="stat">
+                    <span class="label">Score:</span>
+                    <span id="score">0</span>
+                </div>
+                <div class="stat">
+                    <span class="label">Level:</span>
+                    <span id="level">1</span>
+                </div>
+                <div class="stat">
+                    <span class="label">Time:</span>
+                    <span id="gameTime">00:00</span>
+                </div>
+                <div class="stat">
+                    <span class="label">Aircraft:</span>
+                    <span id="aircraftCount">0</span>
+                </div>
+            </div>
+        </header>
+
+        <div id="gameArea">
+            <div id="radarScreen">
+                <canvas id="radarCanvas" width="800" height="600"></canvas>
+                <div id="radarOverlay">
+                    <div id="compass"></div>
+                    <div id="rangeRings"></div>
+                </div>
+            </div>
+
+            <div id="controlPanel">
+                <div id="selectedAircraft">
+                    <h3>✈️ Selected Plane</h3>
+                    <div id="aircraftInfo">
+                        <p><strong>Plane Name:</strong> <span id="callsign">-</span></p>
+                        <p><strong>Plane Type:</strong> <span id="aircraftType">-</span></p>
+                        <p><strong>How High:</strong> <span id="altitude">-</span></p>
+                        <p><strong>How Fast:</strong> <span id="speed">-</span></p>
+                        <p><strong>Direction:</strong> <span id="heading">-</span></p>
+                        <p><strong>Fuel Level:</strong> <span id="fuel">-</span></p>
+                    </div>
+                </div>
+
+                <div id="mathProblem">
+                    <h3>🧮 Math Challenge</h3>
+                    <div id="problemDisplay">
+                        <p id="problemText">Wait for a plane to appear and help it!</p>
+                        <div id="problemTimer" aria-live="polite">Time: --</div>
+                        <div id="answerOptions" style="display: none;">
+                            <!-- Multiple choice options will be generated here -->
+                        </div>
+                        <input type="number" id="answerInput" placeholder="Your answer" disabled style="display: none;">
+                        <button id="submitAnswer" disabled style="display: none;">Submit</button>
+                        <div id="feedback"></div>
+                    </div>
+                    
+                    <!-- Basic Calculator -->
+                    <div id="calculator" style="display: none;">
+                        <h4>🧮 Calculator</h4>
+                        <div id="calcDisplay">0</div>
+                        <div id="calcButtons">
+                            <button class="calc-btn" onclick="calculator.clear()">C</button>
+                            <button class="calc-btn" onclick="calculator.backspace()">⌫</button>
+                            <button class="calc-btn" onclick="calculator.setOperator('/')">÷</button>
+                            <button class="calc-btn" onclick="calculator.setOperator('*')">×</button>
+                            
+                            <button class="calc-btn" onclick="calculator.input('7')">7</button>
+                            <button class="calc-btn" onclick="calculator.input('8')">8</button>
+                            <button class="calc-btn" onclick="calculator.input('9')">9</button>
+                            <button class="calc-btn" onclick="calculator.setOperator('-')">-</button>
+                            
+                            <button class="calc-btn" onclick="calculator.input('4')">4</button>
+                            <button class="calc-btn" onclick="calculator.input('5')">5</button>
+                            <button class="calc-btn" onclick="calculator.input('6')">6</button>
+                            <button class="calc-btn" onclick="calculator.setOperator('+')">+</button>
+                            
+                            <button class="calc-btn" onclick="calculator.input('1')">1</button>
+                            <button class="calc-btn" onclick="calculator.input('2')">2</button>
+                            <button class="calc-btn" onclick="calculator.input('3')">3</button>
+                            <button class="calc-btn" onclick="calculator.equals()" style="grid-row: span 2;">=</button>
+                            
+                            <button class="calc-btn" onclick="calculator.input('0')" style="grid-column: span 2;">0</button>
+                            <button class="calc-btn" onclick="calculator.input('.')">.</button>
+                        </div>
+                        <button id="useCalculator" onclick="calculator.useResult()">Use This Answer</button>
+                    </div>
+                </div>
+
+                <div id="emergencyPanel">
+                    <h3>🚨 Emergency Status</h3>
+                    <div id="emergencyInfo">
+                        <p id="emergencyText">All planes are safe!</p>
+                        <button id="emergencyButton" style="display: none;">Help This Plane!</button>
+                    </div>
+                </div>
+
+                <div id="airportManagement">
+                    <h3>🏢 Airport Control</h3>
+                    <div id="runwayStatus">
+                        <p><strong>Runway 1:</strong> <span id="runway09L">Available</span></p>
+                        <p><strong>Runway 2:</strong> <span id="runway27R">Available</span></p>
+                    </div>
+                    <div id="scheduleInfo">
+                        <p><strong>Next Takeoff:</strong> <span id="nextDeparture">-</span></p>
+                        <p><strong>Next Landing:</strong> <span id="nextArrival">-</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameModes">
+            <button id="radarMode" class="modeButton active">Radar Mode</button>
+            <button id="managementMode" class="modeButton">Management Mode</button>
+            <button id="emergencyMode" class="modeButton">Emergency Mode</button>
+        </div>
+
+        <div id="gameControls">
+            <button id="pauseGame">Pause</button>
+            <button id="restartGame">Restart</button>
+            <button id="settings">Settings</button>
+        </div>
+    </div>
+
+    <div id="gameOverModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h2>Game Over</h2>
+            <p>Final Score: <span id="finalScore">0</span></p>
+            <p>Level Reached: <span id="finalLevel">1</span></p>
+            <p>Time Played: <span id="finalTime">00:00</span></p>
+            <button id="playAgain">Play Again</button>
+        </div>
+    </div>
+
+    <script src="aircraft.js"></script>
+    <script src="mathProblems.js"></script>
+    <script src="gameEngine.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
